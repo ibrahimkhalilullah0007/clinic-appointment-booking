@@ -25,6 +25,52 @@ function loadBookings(): Booking[] {
   return [];
 }
 
+const journeySteps = [
+  {
+    title: "Choose your sample doctor",
+    text: "Search by name, speciality, chamber or health concern, then filter by area and compare fees, experience and open slots.",
+  },
+  {
+    title: "Pick a date and time",
+    text: "Choose from the next 14 days and take an open slot. Days when the doctor does not sit stay clearly marked.",
+  },
+  {
+    title: "Add patient details",
+    text: "Enter name, mobile number, age, visit type and reason. Clear messages help you fix anything missing.",
+  },
+  {
+    title: "Review and confirm",
+    text: "Check the doctor, chamber, date, time and fee once, then confirm to get a sample booking reference.",
+  },
+  {
+    title: "Manage your booking",
+    text: "Find it under My bookings, and cancel there if plans change. Cancelling frees the slot again.",
+  },
+];
+
+function JourneySection() {
+  return (
+    <section className="journey" aria-labelledby="journeyTitle">
+      <p className="eyebrow">Customer journey</p>
+      <h2 id="journeyTitle">How it works</h2>
+      <p className="journeyWho">
+        For patients and families booking a chamber visit on a phone, with sample doctors and sample fees throughout.
+      </p>
+      <ol className="journeySteps">
+        {journeySteps.map((step, index) => (
+          <li key={step.title}>
+            <span className="journeyNumber" aria-hidden="true">
+              {index + 1}
+            </span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export default function App() {
   const days = useMemo(() => nextDays(14), []);
   const [bookings, setBookings] = useState<Booking[]>(loadBookings);
@@ -43,6 +89,7 @@ export default function App() {
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [confirmed, setConfirmed] = useState<Booking | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
 
   useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(bookings));
@@ -93,6 +140,23 @@ export default function App() {
     feeHigh: Math.max(...sampleDoctors.map((item) => item.fee)),
   };
 
+  const doctorFiltersActive =
+    query.trim() !== "" || speciality !== "All specialities" || area !== "All areas" || onlyOpen;
+
+  function clearDoctorFilters() {
+    setQuery("");
+    setSpeciality("All specialities");
+    setArea("All areas");
+    setOnlyOpen(false);
+  }
+
+  function startBooking() {
+    setView("book");
+    window.setTimeout(() => {
+      document.getElementById("doctors")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  }
+
   function chooseDoctor(item: Doctor) {
     setDoctor(item);
     setSlot("");
@@ -139,6 +203,7 @@ export default function App() {
   }
 
   function cancelBooking(item: Booking) {
+    setConfirmCancelId(null);
     setBookings((current) => cancelBookingInList(current, item.id));
     setNotice("Booking " + item.reference + " was cancelled and its slot is open again.");
   }
@@ -164,6 +229,9 @@ export default function App() {
             calm place. The full flow takes four clear steps.
           </p>
           <div className="heroActions">
+            <button className="primary" onClick={startBooking}>
+              Choose a doctor to book
+            </button>
             <span className="pill">Sample doctors only</span>
             <span className="pill light">No real appointment is created</span>
             <button className="ghost" onClick={() => setView("mine")}>
@@ -195,6 +263,8 @@ export default function App() {
           </div>
         </aside>
       </header>
+
+      <JourneySection />
 
       <section className="stats" aria-label="Computed summary">
         <article className="statCard">
@@ -230,10 +300,18 @@ export default function App() {
       ) : null}
 
       <nav className="tabs" aria-label="Booking views">
-        <button className={view === "book" ? "tab active" : "tab"} onClick={() => setView("book")}>
+        <button
+          className={view === "book" ? "tab active" : "tab"}
+          aria-pressed={view === "book"}
+          onClick={() => setView("book")}
+        >
           Book an appointment
         </button>
-        <button className={view === "mine" ? "tab active" : "tab"} onClick={() => setView("mine")}>
+        <button
+          className={view === "mine" ? "tab active" : "tab"}
+          aria-pressed={view === "mine"}
+          onClick={() => setView("mine")}
+        >
           My bookings ({bookings.length})
         </button>
       </nav>
@@ -301,8 +379,25 @@ export default function App() {
                   <p className="reason">
                     <strong>Reason:</strong> {item.reason}
                   </p>
-                  {item.status === "Confirmed" ? (
-                    <button className="danger" onClick={() => cancelBooking(item)}>
+                  {item.status === "Confirmed" && confirmCancelId === item.id ? (
+                    <div
+                      className="confirmBox"
+                      role="group"
+                      aria-label={"Confirm cancelling booking " + item.reference}
+                    >
+                      <p>
+                        Cancel this booking with {item.doctorName} on {item.dateLabel} at {item.slot}? The slot will
+                        open again.
+                      </p>
+                      <div className="actions">
+                        <button className="danger" onClick={() => cancelBooking(item)}>
+                          Yes, cancel booking
+                        </button>
+                        <button onClick={() => setConfirmCancelId(null)}>Keep booking</button>
+                      </div>
+                    </div>
+                  ) : item.status === "Confirmed" ? (
+                    <button className="danger" onClick={() => setConfirmCancelId(item.id)}>
                       Cancel this booking
                     </button>
                   ) : (
@@ -315,7 +410,7 @@ export default function App() {
         </section>
       ) : (
         <main className="layout">
-          <section className="panel doctorPanel">
+          <section className="panel doctorPanel" id="doctors">
             <div className="panelHead">
               <div>
                 <h2>Choose a sample doctor</h2>
@@ -358,20 +453,19 @@ export default function App() {
               ))}
             </div>
 
+            <div className="resultsBar" aria-live="polite">
+              <span>
+                Showing {filtered.length} of {sampleDoctors.length} sample doctors
+                {doctorFiltersActive ? " with your filters on" : ""}
+              </span>
+              {doctorFiltersActive ? <button onClick={clearDoctorFilters}>Clear all filters</button> : null}
+            </div>
+
             {filtered.length === 0 ? (
               <div className="empty">
                 <h3>No sample doctors match your search</h3>
                 <p>Try a shorter search word, choose all specialities, or pick a date with more open slots.</p>
-                <button
-                  onClick={() => {
-                    setQuery("");
-                    setSpeciality("All specialities");
-                    setArea("All areas");
-                    setOnlyOpen(false);
-                  }}
-                >
-                  Clear search and filters
-                </button>
+                <button onClick={clearDoctorFilters}>Clear search and filters</button>
               </div>
             ) : (
               <div className="doctorGrid">
@@ -576,7 +670,12 @@ export default function App() {
                       value={form.patientName}
                       onChange={(event) => setForm({ ...form, patientName: event.target.value })}
                       placeholder="Example: Rahim Uddin"
+                      autoComplete="name"
+                      aria-describedby="patientNameHelp"
                     />
+                    <small className="helperText" id="patientNameHelp">
+                      Use the name the clinic should call out in the waiting area.
+                    </small>
                   </label>
                   <div className="twoCol">
                     <label>
@@ -586,7 +685,12 @@ export default function App() {
                         onChange={(event) => setForm({ ...form, phone: event.target.value })}
                         placeholder="Example: 01XXXXXXXXX"
                         inputMode="tel"
+                        autoComplete="tel"
+                        aria-describedby="phoneHelp"
                       />
+                      <small className="helperText" id="phoneHelp">
+                        Eleven digits starting with 01. It stays in this browser only.
+                      </small>
                     </label>
                     <label>
                       Age in years
@@ -595,7 +699,11 @@ export default function App() {
                         onChange={(event) => setForm({ ...form, age: event.target.value })}
                         placeholder="Example: 34"
                         inputMode="numeric"
+                        aria-describedby="ageHelp"
                       />
+                      <small className="helperText" id="ageHelp">
+                        Age in full years helps the doctor prepare.
+                      </small>
                     </label>
                   </div>
                   <label>
@@ -616,7 +724,11 @@ export default function App() {
                       value={form.reason}
                       onChange={(event) => setForm({ ...form, reason: event.target.value })}
                       placeholder="Example: Follow up visit for blood pressure review"
+                      aria-describedby="reasonHelp"
                     />
+                    <small className="helperText" id="reasonHelp">
+                      A few plain words is enough. You can explain more at the chamber.
+                    </small>
                   </label>
                   <div className="actions">
                     <button type="button" onClick={() => setStep(1)}>

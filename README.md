@@ -10,6 +10,18 @@ Live demo: https://clinic-appointment-booking-five.vercel.app
 
 The app opens with nine sample doctor profiles across nine specialities, each with chamber, area, hours, first visit and follow up fees, experience, languages, focus areas and visit length. Search by name, speciality, chamber or health concern, filter with speciality chips and area, sort by open slots, fee or experience, and open a fuller profile view on any card. Booking then runs as a guided flow: choose a date from a fourteen day calendar and an open time slot, enter patient details with validation, review the full summary, and land on a confirmation view with a sample reference. My bookings keeps every confirmed and cancelled booking, and cancelling frees the slot again.
 
+## Customer journey
+
+For patients and families booking a chamber visit on a phone, with sample doctors and sample fees throughout.
+
+1. Choose your sample doctor: Search by name, speciality, chamber or health concern, then filter by area and compare fees, experience and open slots.
+2. Pick a date and time: Choose from the next 14 days and take an open slot. Days when the doctor does not sit stay clearly marked.
+3. Add patient details: Enter name, mobile number, age, visit type and reason. Clear messages help you fix anything missing.
+4. Review and confirm: Check the doctor, chamber, date, time and fee once, then confirm to get a sample booking reference.
+5. Manage your booking: Find it under My bookings, and cancel there if plans change. Cancelling frees the slot again.
+
+The interface leads with one clear booking action, shows how many sample doctors match the current filters with a clear all option, explains each patient detail field before validation runs, and asks for confirmation before a booking is cancelled.
+
 ## Key features
 
 1. Dashboard summary header with numbers computed from the sample data in code, including doctors sitting today and open slots on the chosen date.
@@ -55,7 +67,7 @@ Honest limitations: this is a booking experience with sample data, not a live cl
 
 ## Tests
 
-Run the automated tests with `npm test`. The suite covers patient detail validation including the Bangladesh mobile number rule, first visit and follow up fees, booking creation with its sample reference, cancellation freeing the slot while keeping the record, closed days, taken slots, deterministic availability, the fourteen day calendar and sample data integrity.
+Run the automated tests with `npm test`. The suite covers patient detail validation including the Bangladesh mobile number rule, first visit and follow up fees, booking creation with its sample reference, cancellation freeing the slot while keeping the record, closed days, taken slots, deterministic availability, the fourteen day calendar sample data integrity, and that the How it works customer journey section renders with every step.
 
 ## Honest sample data note
 
