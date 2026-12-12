@@ -37,9 +37,25 @@ The app opens with nine sample doctor profiles across nine specialities, each wi
 1. Open a terminal in this project folder.
 2. Install the packages with `npm install`.
 3. Start the local site with `npm run dev` and open the address shown in the terminal.
-4. Check the code with `npm run lint` and `npm run format:check`.
+4. Check the code with `npm run lint` and `npm run format:check`, and run the automated tests with `npm test`.
 5. Create a production build with `npm run build`.
 6. Preview the production build with `npm run preview`.
+
+## Architecture
+
+1. `src/data.ts` holds the typed domain model: doctor, booking and calendar day types, the sample doctor profiles, the fourteen day calendar builder and the deterministic slot availability rule.
+2. `src/booking.ts` holds the pure booking rules with no interface code: patient detail validation, fee selection, booking creation, booked slot keys, slot conflict checks and cancellation.
+3. `src/App.tsx` holds the interface and state: doctor search and filters, the four step booking flow, confirmation and the bookings list. Bookings persist to localStorage under a versioned key.
+4. `src/booking.test.ts` holds the automated tests for validation, fees, booking creation, cancellation and slot availability.
+5. `src/styles.css` holds a small hand written design system with colour variables, cards, chips, calendar and slot styles, hover and focus states, and responsive breakpoints.
+
+Key decisions: booking rules are pure functions so they can be unit tested without rendering the page, and the interface calls the same functions the tests cover. Slot availability is deterministic from the doctor, date and slot, layered with the visitor saved bookings, so the calendar behaves consistently on every visit while a confirmed booking always blocks its slot and a cancellation always frees it. Cancelled bookings are kept with a cancelled status instead of being deleted, which mirrors how a real clinic keeps a record. No date or form library is used, which keeps the bundle light.
+
+Honest limitations: this is a booking experience with sample data, not a live clinic system. There is no authentication, no hosted database, no payment step and no reminder messages, and bookings live only in the visitor browser. A production version would add patient and staff sign in, a hosted database with server side slot locking so two people cannot take the same slot, online payment or deposit handling, SMS or email reminders, and an admin view for the clinic team.
+
+## Tests
+
+Run the automated tests with `npm test`. The suite covers patient detail validation including the Bangladesh mobile number rule, first visit and follow up fees, booking creation with its sample reference, cancellation freeing the slot while keeping the record, closed days, taken slots, deterministic availability, the fourteen day calendar and sample data integrity.
 
 ## Honest sample data note
 

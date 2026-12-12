@@ -1,4 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
+import {
+  activeBookings as getActiveBookings,
+  bookedSlotKeys,
+  buildBooking,
+  cancelBookingInList,
+  feeForVisit,
+  isSlotBooked,
+  validatePatientDetails,
+} from "./booking";
 import { initials, nextDays, sampleDoctors, slotState, type Booking, type Doctor } from "./data";
 
 const storageKey = "clinicAppointmentBookingV2";
@@ -44,16 +53,8 @@ export default function App() {
     [],
   );
   const areas = useMemo(() => ["All areas", ...Array.from(new Set(sampleDoctors.map((item) => item.area)))], []);
-  const activeBookings = bookings.filter((item) => item.status === "Confirmed");
-  const bookedKeys = useMemo(
-    () =>
-      new Set(
-        bookings
-          .filter((item) => item.status === "Confirmed")
-          .map((item) => item.doctorId + "|" + item.dateValue + "|" + item.slot),
-      ),
-    [bookings],
-  );
+  const activeBookings = getActiveBookings(bookings);
+  const bookedKeys = useMemo(() => bookedSlotKeys(bookings), [bookings]);
 
   function openSlots(item: Doctor, chosenDay = day): number {
     return item.slots.filter((time, index) => slotState(item, chosenDay, time, index, bookedKeys) === "open").length;
@@ -102,20 +103,6 @@ export default function App() {
     document.getElementById("bookingPanel")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function validateDetails(): string[] {
-    const next: string[] = [];
-    const digits = form.phone.replace(/\D/g, "");
-    const age = Number(form.age);
-    if (form.patientName.trim().length < 3) next.push("Enter the patient name with at least three characters.");
-    if (digits.length < 11 || digits.length > 13) next.push("Enter a phone number with 11 to 13 digits.");
-    if (digits.length === 11 && !digits.startsWith("01"))
-      next.push("An 11 digit Bangladesh mobile number should start with 01.");
-    if (!Number.isInteger(age) || age < 0 || age > 120)
-      next.push("Enter the patient age as a whole number between 0 and 120.");
-    if (form.reason.trim().length < 8) next.push("Write the reason for the visit in at least eight characters.");
-    return next;
-  }
-
   function goToDetails() {
     if (!doctor.availableDays.includes(day.weekdayIndex)) {
       setErrors([
@@ -132,36 +119,18 @@ export default function App() {
   }
 
   function goToReview() {
-    const next = validateDetails();
+    const next = validatePatientDetails(form);
     setErrors(next);
     if (next.length === 0) setStep(3);
   }
 
   function confirmBooking() {
-    const key = doctor.id + "|" + day.value + "|" + slot;
-    if (bookedKeys.has(key)) {
+    if (isSlotBooked(bookings, doctor.id, day.value, slot)) {
       setErrors(["That slot was just booked in your saved list. Please go back and choose another time."]);
       setStep(1);
       return;
     }
-    const booking: Booking = {
-      id: Date.now(),
-      doctorId: doctor.id,
-      doctorName: doctor.name,
-      speciality: doctor.speciality,
-      chamber: doctor.chamber,
-      dateLabel: day.label,
-      dateValue: day.value,
-      slot,
-      patientName: form.patientName.trim(),
-      phone: form.phone.trim(),
-      age: form.age,
-      visitType: form.visitType,
-      reason: form.reason.trim(),
-      fee: form.visitType === "Follow up visit" ? doctor.followUpFee : doctor.fee,
-      reference: "SAMPLE" + String(Date.now()).slice(-6),
-      status: "Confirmed",
-    };
+    const booking = buildBooking(doctor, day, slot, form, Date.now());
     setBookings((current) => [booking, ...current]);
     setConfirmed(booking);
     setStep(4);
@@ -170,7 +139,7 @@ export default function App() {
   }
 
   function cancelBooking(item: Booking) {
-    setBookings((current) => current.map((row) => (row.id === item.id ? { ...row, status: "Cancelled" } : row)));
+    setBookings((current) => cancelBookingInList(current, item.id));
     setNotice("Booking " + item.reference + " was cancelled and its slot is open again.");
   }
 
@@ -694,8 +663,8 @@ export default function App() {
                   <div>
                     <dt>Sample fee</dt>
                     <dd>
-                      {(form.visitType === "Follow up visit" ? doctor.followUpFee : doctor.fee).toLocaleString()} taka,
-                      payable at the chamber in a real clinic
+                      {feeForVisit(doctor, form.visitType).toLocaleString()} taka, payable at the chamber in a real
+                      clinic
                     </dd>
                   </div>
                 </dl>
