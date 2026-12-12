@@ -1,56 +1,46 @@
 # Clinic Appointment Booking
 
-A calm and clear booking experience for choosing a doctor, picking a date and time, and managing your appointments. Built by Ibrahim Khalil Ullah as an honest portfolio project with sample data only.
+A calm four step booking experience. Find the right sample doctor, pick a date and time that suits your family, add the patient details, review everything once, and keep the confirmed booking in one place.
 
-Live demo: link will be added after Vercel connection.
+Built by Ibrahim Khalil Ullah as a portfolio project in December 2026.
 
-GitHub: link will be added after GitHub connection.
+Live demo: https://clinic-appointment-booking-five.vercel.app
 
 ## What it does
 
-The app shows sample doctor profiles with specialty, chamber, chamber hours, visit fee, languages, and experience. You can search doctors, filter by specialty, choose a date from the next seven days, pick a time slot, and confirm a booking with your name, phone number, and reason for the visit. Your bookings appear in a separate view where you can cancel them, and a cancelled slot becomes free again.
+The app opens with nine sample doctor profiles across nine specialities, each with chamber, area, hours, first visit and follow up fees, experience, languages, focus areas and visit length. Search by name, speciality, chamber or health concern, filter with speciality chips and area, sort by open slots, fee or experience, and open a fuller profile view on any card. Booking then runs as a guided flow: choose a date from a fourteen day calendar and an open time slot, enter patient details with validation, review the full summary, and land on a confirmation view with a sample reference. My bookings keeps every confirmed and cancelled booking, and cancelling frees the slot again.
 
-## Features
+## Key features
 
-1. Sample doctor list with specialty, chamber, chamber hours, fee, languages, and experience.
-2. Every doctor profile is clearly marked as a sample doctor.
-3. Search by doctor name, specialty, or chamber.
-4. Filter doctors by specialty.
-5. Date picker covering the next seven days starting from tomorrow.
-6. Time slot picker that changes with the selected doctor.
-7. Booked slots are disabled so the same slot cannot be booked twice in your saved list.
-8. Booking form with validation for patient name, phone number, reason, and time slot.
-9. Booking summary and a sample reference after confirmation.
-10. My bookings view with doctor, date, time, patient, phone, and reason.
-11. Cancel a booking and free the slot again.
-12. Empty states for no matching doctors and for no bookings yet.
-13. Your bookings are saved in the browser with localStorage.
-14. Responsive layout for phone, tablet, and desktop screens.
+1. Dashboard summary header with numbers computed from the sample data in code, including doctors sitting today and open slots on the chosen date.
+2. Doctor profiles with speciality search, speciality chips, area filter, sorting and an expandable profile view.
+3. Fourteen day date calendar that marks the days each doctor does not sit.
+4. Time slot grid with open and booked states that follow the doctor, the date and your saved bookings.
+5. Multi step booking flow with a visible progress indicator: date and time, patient details, review, confirmation.
+6. Validation for patient name, phone number, age, visit type and reason, with messages a real user can act on.
+7. Confirmation view with a sample reference, chamber, fee and arrival guidance.
+8. My bookings list with cancellation, and cancelled bookings kept for reference.
+9. Empty states with a clear next action for no matching doctors, no chamber on a chosen day and no bookings yet.
+10. Bookings persist in the browser with localStorage and details are never sent anywhere.
+11. Responsive layout with hover and focus states and no sideways scrolling on phones.
 
 ## Stack
 
 1. React 18 with TypeScript.
-2. Vite for local development and production build.
-3. Plain CSS with no external images, fonts, or API keys.
-4. Browser localStorage for persistence.
+2. Vite for local development and the production build.
+3. Hand written CSS with a small design system. No external images, fonts or API keys.
+4. Browser localStorage for bookings.
+5. ESLint and Prettier for code quality.
 
 ## How to run
 
 1. Open a terminal in this project folder.
 2. Install the packages with `npm install`.
-3. Start the local site with `npm run dev`.
-4. Open the local address shown in the terminal.
+3. Start the local site with `npm run dev` and open the address shown in the terminal.
+4. Check the code with `npm run lint` and `npm run format:check`.
 5. Create a production build with `npm run build`.
 6. Preview the production build with `npm run preview`.
 
-## What it proves to an employer
+## Honest sample data note
 
-1. Complete product flow design from search and selection through confirmation and cancellation.
-2. Typed data models for doctors and bookings in TypeScript.
-3. Careful form validation and conflict handling for booked time slots.
-4. Saved state with localStorage and clear empty states.
-5. Respectful and honest presentation for a healthcare setting, with sample data clearly labelled.
-
-## Honesty note
-
-All doctors, chambers, fees, hours, and bookings in this project are sample data created for demonstration. No real doctor from any client work is used. No real appointment is created and no health advice is given. Nothing here is presented as client work, employer work, or a measured result.
+Every doctor, chamber, fee, schedule and booking in this project is sample data created for demonstration in December 2026. Sample names only are used, and no real doctor or client appears here. No real medical appointment is created and no health advice is given.
