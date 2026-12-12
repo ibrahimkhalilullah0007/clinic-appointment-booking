@@ -469,7 +469,7 @@ export default function App() {
             ) : null}
 
             {step === 1 ? (
-              <div>
+              <div className="stepPane">
                 <h2>Pick a date and time</h2>
                 <p className="muted">
                   Booking with <strong>{doctor.name}</strong>, {doctor.speciality}, at {doctor.chamber}. Chamber hours:{" "}
@@ -499,6 +499,17 @@ export default function App() {
                     );
                   })}
                 </div>
+                <ul className="calendarLegend" aria-label="Calendar guide">
+                  <li>
+                    <i aria-hidden="true" /> Open day
+                  </li>
+                  <li className="legendChosen">
+                    <i aria-hidden="true" /> Your chosen day
+                  </li>
+                  <li className="legendBooked">
+                    <i aria-hidden="true" /> Doctor does not sit
+                  </li>
+                </ul>
                 <p className="chosenLine">
                   Selected date: {day.label}
                   {doctor.availableDays.includes(day.weekdayIndex)
@@ -547,7 +558,7 @@ export default function App() {
             ) : null}
 
             {step === 2 ? (
-              <div>
+              <div className="stepPane">
                 <h2>Patient details</h2>
                 <p className="muted">
                   For {doctor.name} on {day.label} at {slot}. Details stay in this browser and are never sent anywhere.
@@ -620,7 +631,7 @@ export default function App() {
             ) : null}
 
             {step === 3 ? (
-              <div>
+              <div className="stepPane">
                 <h2>Review and confirm</h2>
                 <p className="muted">Check every detail once. You can go back and change anything before confirming.</p>
                 <dl className="reviewList">
@@ -678,7 +689,7 @@ export default function App() {
             ) : null}
 
             {step === 4 && confirmed ? (
-              <div className="confirmation">
+              <div className="confirmation stepPane">
                 <span className="confirmMark" aria-hidden="true">
                   ✓
                 </span>
