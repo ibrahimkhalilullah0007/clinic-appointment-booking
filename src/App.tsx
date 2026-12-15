@@ -9,6 +9,7 @@ import {
   validatePatientDetails,
 } from "./booking";
 import { initials, nextDays, sampleDoctors, slotState, type Booking, type Doctor } from "./data";
+import { databaseMode, databaseModeLabel } from "./supabase";
 
 const storageKey = "clinicAppointmentBookingV2";
 
@@ -234,6 +235,7 @@ export default function App() {
             </button>
             <span className="pill">Sample doctors only</span>
             <span className="pill light">No real appointment is created</span>
+            <span className="pill light">{databaseModeLabel(databaseMode)}</span>
             <button className="ghost" onClick={() => setView("mine")}>
               View my bookings
             </button>

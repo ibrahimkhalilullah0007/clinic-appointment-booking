@@ -33,16 +33,16 @@ The interface leads with one clear booking action, shows how many sample doctors
 7. Confirmation view with a sample reference, chamber, fee and arrival guidance.
 8. My bookings list with cancellation, and cancelled bookings kept for reference.
 9. Empty states with a clear next action for no matching doctors, no chamber on a chosen day and no bookings yet.
-10. Bookings persist in the browser with localStorage and details are never sent anywhere.
+10. Bookings persist in the browser with localStorage in demo mode, and a Supabase database layer is ready for real storage when keys are supplied.
 11. Responsive layout with hover and focus states and no sideways scrolling on phones.
 
 ## Stack
 
 1. React 18 with TypeScript.
 2. Vite for local development and the production build.
-3. Hand written CSS with a small design system. No external images, fonts or API keys.
-4. Browser localStorage for bookings.
-5. ESLint and Prettier for code quality.
+3. Hand written CSS with a small design system. No external images or fonts.
+4. Browser localStorage for bookings in demo mode, with a Supabase client layer ready for hosted storage.
+5. ESLint and Prettier for code quality, Vitest for tests.
 
 ## How to run
 
@@ -58,12 +58,20 @@ The interface leads with one clear booking action, shows how many sample doctors
 1. `src/data.ts` holds the typed domain model: doctor, booking and calendar day types, the sample doctor profiles, the fourteen day calendar builder and the deterministic slot availability rule.
 2. `src/booking.ts` holds the pure booking rules with no interface code: patient detail validation, fee selection, booking creation, booked slot keys, slot conflict checks and cancellation.
 3. `src/App.tsx` holds the interface and state: doctor search and filters, the four step booking flow, confirmation and the bookings list. Bookings persist to localStorage under a versioned key.
-4. `src/booking.test.ts` holds the automated tests for validation, fees, booking creation, cancellation and slot availability.
-5. `src/styles.css` holds a small hand written design system with colour variables, cards, chips, calendar and slot styles, hover and focus states, and responsive breakpoints.
+4. `src/supabase.ts` holds the database layer: environment based config, the lazy Supabase client, booking row mapping and repository calls that report plain results instead of throwing.
+5. `supabase/schema.sql` holds the bookings table, the one confirmed booking per slot rule and the row level security policies.
+6. `src/booking.test.ts` and `src/supabase.test.ts` hold the automated tests for booking rules, config handling and row mapping.
+7. `src/styles.css` holds a small hand written design system with colour variables, cards, chips, calendar and slot styles, hover and focus states, and responsive breakpoints.
 
 Key decisions: booking rules are pure functions so they can be unit tested without rendering the page, and the interface calls the same functions the tests cover. Slot availability is deterministic from the doctor, date and slot, layered with the visitor saved bookings, so the calendar behaves consistently on every visit while a confirmed booking always blocks its slot and a cancellation always frees it. Cancelled bookings are kept with a cancelled status instead of being deleted, which mirrors how a real clinic keeps a record. No date or form library is used, which keeps the bundle light.
 
-Honest limitations: this is a booking experience with sample data, not a live clinic system. There is no authentication, no hosted database, no payment step and no reminder messages, and bookings live only in the visitor browser. A production version would add patient and staff sign in, a hosted database with server side slot locking so two people cannot take the same slot, online payment or deposit handling, SMS or email reminders, and an admin view for the clinic team.
+Honest limitations: this is a booking experience with sample data, not a live clinic system. The live demo runs in demo mode with no keys set, so bookings live only in the visitor browser, and there is no payment step or reminder message yet. The Supabase layer and schema are in the repository and ready, and a production version would connect them with patient and staff sign in, online payment or deposit handling, SMS or email reminders, and an admin view for the clinic team.
+
+## Database with Supabase
+
+The app decides its storage mode once, from the environment. With no keys set it runs in clearly labelled demo mode and bookings stay in browser localStorage, which is how the live demo works for every visitor. To use a real database, create a free Supabase project, run `supabase/schema.sql` in its SQL editor, then copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your project API settings. Keys live only in environment variables, never in code, and the service role key must never be used in a browser app.
+
+Row level security is on from the start. Every policy compares the booking owner with the signed in user, there is no public read policy, and a partial unique index allows only one confirmed booking per doctor, day and slot while cancelled bookings stay for reference. That index is the server side slot lock, so two people cannot confirm the same slot even if they tap at the same moment.
 
 ## Tests
 
