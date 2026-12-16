@@ -24,31 +24,38 @@ const sampleBooking: Booking = {
 describe("resolveSupabaseConfig", () => {
   it("stays in demo mode when no keys are set", () => {
     expect(resolveSupabaseConfig({}).mode).toBe("demo");
-    expect(resolveSupabaseConfig({ VITE_SUPABASE_URL: "", VITE_SUPABASE_ANON_KEY: "" }).mode).toBe("demo");
+    expect(resolveSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "" }).mode).toBe(
+      "demo",
+    );
   });
 
   it("stays in demo mode when only one value is set", () => {
-    expect(resolveSupabaseConfig({ VITE_SUPABASE_URL: "https://abc.supabase.co" }).mode).toBe("demo");
-    expect(resolveSupabaseConfig({ VITE_SUPABASE_ANON_KEY: "anon-key-value" }).mode).toBe("demo");
+    expect(resolveSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: "https://abc.supabase.co" }).mode).toBe("demo");
+    expect(resolveSupabaseConfig({ NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon-key-value" }).mode).toBe("demo");
   });
 
   it("rejects placeholder values and non https urls", () => {
     expect(
       resolveSupabaseConfig({
-        VITE_SUPABASE_URL: "https://your-project.supabase.co",
-        VITE_SUPABASE_ANON_KEY: "your-anon-key",
+        NEXT_PUBLIC_SUPABASE_URL: "https://your-project.supabase.co",
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "your-anon-key",
       }).mode,
     ).toBe("demo");
     expect(
-      resolveSupabaseConfig({ VITE_SUPABASE_URL: "http://abc.supabase.co", VITE_SUPABASE_ANON_KEY: "key" }).mode,
+      resolveSupabaseConfig({
+        NEXT_PUBLIC_SUPABASE_URL: "http://abc.supabase.co",
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: "key",
+      }).mode,
     ).toBe("demo");
-    expect(resolveSupabaseConfig({ VITE_SUPABASE_URL: "not a url", VITE_SUPABASE_ANON_KEY: "key" }).mode).toBe("demo");
+    expect(
+      resolveSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: "not a url", NEXT_PUBLIC_SUPABASE_ANON_KEY: "key" }).mode,
+    ).toBe("demo");
   });
 
   it("uses supabase mode when both real values are present", () => {
     const config = resolveSupabaseConfig({
-      VITE_SUPABASE_URL: " https://abc.supabase.co ",
-      VITE_SUPABASE_ANON_KEY: " anon-key-value ",
+      NEXT_PUBLIC_SUPABASE_URL: " https://abc.supabase.co ",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: " anon-key-value ",
     });
     expect(config).toEqual({ mode: "supabase", url: "https://abc.supabase.co", anonKey: "anon-key-value" });
   });

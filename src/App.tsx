@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   activeBookings as getActiveBookings,
@@ -72,9 +75,10 @@ function JourneySection() {
   );
 }
 
-export default function App() {
+export default function App({ serverTodayLabel }: { serverTodayLabel?: string }) {
   const days = useMemo(() => nextDays(14), []);
-  const [bookings, setBookings] = useState<Booking[]>(loadBookings);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookingsLoaded, setBookingsLoaded] = useState(false);
   const [query, setQuery] = useState("");
   const [speciality, setSpeciality] = useState("All specialities");
   const [area, setArea] = useState("All areas");
@@ -92,9 +96,18 @@ export default function App() {
   const [confirmed, setConfirmed] = useState<Booking | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
 
+  // Bookings load from browser storage after mount so the first render
+  // matches the server render. The loaded flag stops the save effect from
+  // overwriting stored bookings before that load has happened.
   useEffect(() => {
+    setBookings(loadBookings());
+    setBookingsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!bookingsLoaded) return;
     localStorage.setItem(storageKey, JSON.stringify(bookings));
-  }, [bookings]);
+  }, [bookings, bookingsLoaded]);
 
   const specialities = useMemo(
     () => ["All specialities", ...Array.from(new Set(sampleDoctors.map((item) => item.speciality)))],
@@ -263,6 +276,7 @@ export default function App() {
               <b>{summary.openOnDay}</b>
             </div>
           </div>
+          {serverTodayLabel ? <p className="serverToday">Availability checked for {serverTodayLabel}</p> : null}
         </aside>
       </header>
 
@@ -525,6 +539,11 @@ export default function App() {
                           <p>
                             Please arrive ten minutes early with earlier reports and a list of current medicine. This is
                             sample guidance for a sample profile, and no real chamber is involved.
+                          </p>
+                          <p>
+                            <Link className="doctorPageLink" href={"/doctors/" + item.id}>
+                              Open the doctor page
+                            </Link>
                           </p>
                         </div>
                       ) : null}

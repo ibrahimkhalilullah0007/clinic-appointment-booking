@@ -7,7 +7,7 @@ import type { Booking } from "./data";
 // 1. Demo mode, the default for the live portfolio link. No Supabase keys are
 //    set, so bookings stay in browser localStorage exactly as before and the
 //    interface says so plainly. Nothing leaves the visitor browser.
-// 2. Supabase mode. When VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set
+// 2. Supabase mode. When NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are set
 //    (see .env.example), bookings can be read and written through the
 //    bookings table created by supabase/schema.sql, where row level security
 //    keeps every patient able to touch only their own rows.
@@ -24,8 +24,8 @@ export interface SupabaseConfig {
 }
 
 interface EnvLike {
-  VITE_SUPABASE_URL?: string;
-  VITE_SUPABASE_ANON_KEY?: string;
+  NEXT_PUBLIC_SUPABASE_URL?: string;
+  NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
 }
 
 const placeholderValues = ["your-project", "your-anon-key", "example", "changeme"];
@@ -50,8 +50,8 @@ function isHttpsUrl(value: string): boolean {
 // Both values must be present and the URL must be a real https address,
 // otherwise the app stays in demo mode instead of failing at runtime.
 export function resolveSupabaseConfig(env: EnvLike): SupabaseConfig {
-  const url = cleanValue(env.VITE_SUPABASE_URL);
-  const anonKey = cleanValue(env.VITE_SUPABASE_ANON_KEY);
+  const url = cleanValue(env.NEXT_PUBLIC_SUPABASE_URL);
+  const anonKey = cleanValue(env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!url || !anonKey || !isHttpsUrl(url)) {
     return { mode: "demo", url: null, anonKey: null };
   }
@@ -59,8 +59,8 @@ export function resolveSupabaseConfig(env: EnvLike): SupabaseConfig {
 }
 
 export const supabaseConfig: SupabaseConfig = resolveSupabaseConfig({
-  VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL as string | undefined,
-  VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined,
+  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
 });
 
 export const databaseMode: DatabaseMode = supabaseConfig.mode;
